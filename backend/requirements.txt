@@ -1,0 +1,5 @@
+anthropic>=0.71,<1
+fastapi>=0.132,<1
+python-dotenv>=1.1,<2
+uvicorn>=0.34,<1
+langfuse>=5,<6

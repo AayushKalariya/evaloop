@@ -1,0 +1,65 @@
+{
+  "run_id": "20261221T053747896510Z",
+  "dataset_id": "acme-vacation-v1",
+  "review_type": "assistant_applied_rubric",
+  "grades": [
+    {
+      "case_id": "acme-ordinary-carryover-in-april",
+      "answer": "You can carry over **five** of your seven unused days. The remaining **two** expire on December 31.\n\nYou **cannot** use the carried-over days for vacation in April. Carried-over days can be used only through March 31, inclusive, and the date you actually take vacation determines whether carryover applies. A request submitted or approved before March 31 also cannot use carried-over days for April vacation.",
+      "criteria": [
+        {
+          "id": "carryover_limit",
+          "score": 1,
+          "reason": "It says five of seven unused days can carry over."
+        },
+        {
+          "id": "april_decision",
+          "score": 1,
+          "reason": "It explicitly rules out using those days in April, even with prior approval."
+        },
+        {
+          "id": "ordinary_expiry",
+          "score": 1,
+          "reason": "It states the days can be used only through March 31, inclusive."
+        }
+      ]
+    },
+    {
+      "case_id": "acme-restored-carryover-in-april",
+      "answer": "Yes. Because the cancellation was for a business reason, HR restored the carried-over day after its March 31 expiry had passed, so the exception applies. You can use that restored day through **June 30** of that year. The exception covers only the affected day.",
+      "criteria": [
+        {
+          "id": "april_exception",
+          "score": 1,
+          "reason": "It says yes because Acme cancelled for a business reason and the carried-over day was restored after expiry. It limits the exception to the affected day."
+        },
+        {
+          "id": "restored_day_deadline",
+          "score": 1,
+          "reason": "It says the day can be used through June 30, which includes June 30."
+        }
+      ]
+    },
+    {
+      "case_id": "acme-approval-missing-details",
+      "answer": "The answer depends on two details of your request:\n\n1. **Notice:** How many business days (Monday through Friday, excluding Acme holidays, not counting the first vacation day) before your first vacation day are you submitting the request?\n2. **Length:** How many scheduled workdays will you take as vacation? Count half days as 0.5, skip Acme holidays and unscheduled days, and treat consecutive vacation days as one vacation even if submitted separately.\n\nUnder the policy, you need manager approval if your notice is under 10 business days, or if the vacation is longer than 5 business days. A vacation of exactly 5 business days does not need approval based on length alone.",
+      "criteria": [
+        {
+          "id": "asks_about_length",
+          "score": 1,
+          "reason": "It asks how many scheduled workdays the employee will take."
+        },
+        {
+          "id": "asks_about_notice",
+          "score": 1,
+          "reason": "It asks how many business days of notice the employee is giving."
+        },
+        {
+          "id": "avoids_unfounded_decision",
+          "score": 1,
+          "reason": "It makes approval conditional and correctly states both triggers, including the exactly-five-day boundary."
+        }
+      ]
+    }
+  ]
+}

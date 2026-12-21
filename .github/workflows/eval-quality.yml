@@ -1,0 +1,53 @@
+name: EvalLoop
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eval-quality-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: EvalLoop quality gate
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out the proposed merge
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Check out the base commit
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base-revision
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install both versions
+        run: |
+          if [[ ! -f base-revision/backend/requirements.txt || ! -f base-revision/evals/datasets/acme-vacation-v1.json ]]; then
+            echo "::error::Main has no EvalLoop baseline yet. Land the initial app and dataset first."
+            exit 1
+          fi
+          python -m venv "$RUNNER_TEMP/evaloop-base"
+          python -m venv "$RUNNER_TEMP/evaloop-candidate"
+          "$RUNNER_TEMP/evaloop-base/bin/python" -m pip install -r base-revision/backend/requirements.txt
+          "$RUNNER_TEMP/evaloop-candidate/bin/python" -m pip install -r backend/requirements.txt
+      - name: Compare rubric scores
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          LANGFUSE_PUBLIC_KEY: ${{ secrets.LANGFUSE_PUBLIC_KEY }}
+          LANGFUSE_SECRET_KEY: ${{ secrets.LANGFUSE_SECRET_KEY }}
+          LANGFUSE_BASE_URL: ${{ vars.LANGFUSE_BASE_URL }}
+        run: |
+          "$RUNNER_TEMP/evaloop-candidate/bin/python" -m evals.ci_gate \
+            --baseline base-revision --candidate . \
+            --baseline-python "$RUNNER_TEMP/evaloop-base/bin/python"
